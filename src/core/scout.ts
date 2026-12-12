@@ -105,7 +105,7 @@ class Scout {
         }
       }
 
-      log(`🏁 Scout cycle complete — graph has ${graph.nodes.length + newNodes.length} nodes`, 'ai');
+      log(`🏁 Scout cycle complete — graph has ${getGraph().nodes.length} nodes`, 'ai');
     } finally {
       this.running = false;
     }

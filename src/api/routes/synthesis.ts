@@ -52,9 +52,10 @@ synthesisRoutes.post('/:id/validate', async (c) => {
     timestamp: new Date().toISOString(),
   };
 
-  const updatedValidations = [...proposal.validations, vote];
+  const updatedValidations = [...(proposal.validations ?? []), vote];
   const approvals = updatedValidations.filter((v) => v.approve).length;
-  const newTrustScore = Math.min(1, proposal.trustScore + (approve ? 0.1 : -0.1));
+  // Clamp to [0, 1] so repeated downvotes can never drive trust negative
+  const newTrustScore = Math.max(0, Math.min(1, proposal.trustScore + (approve ? 0.1 : -0.1)));
 
   updateProposal(id, {
     validations: updatedValidations,

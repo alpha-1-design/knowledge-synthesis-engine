@@ -14,7 +14,7 @@
   },
   "dependencies": {
     "@hono/node-server": "^1.13.0",
-    "@hono/zod-validator": "^0.4.0",
+    "@hono/zod-validator": "^0.9.1",
     "dotenv": "^17.4.2",
     "hono": "^4.6.0",
     "lucide-react": "^0.453.0",
@@ -23,7 +23,7 @@
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-force-graph-3d": "^1.24.3",
-    "three": "0.170.0",
+    "three": "0.187.0",
     "zod": "^4.4.1"
   },
   "devDependencies": {
@@ -31,7 +31,7 @@
     "@types/node": "^25.6.0",
     "@types/react": "^18.3.11",
     "@types/react-dom": "^18.3.0",
-    "@types/three": "0.170.0",
+    "@types/three": "0.187.0",
     "@vitejs/plugin-react": "^4.3.2",
     "autoprefixer": "^10.4.20",
     "esbuild": "^0.24.0",

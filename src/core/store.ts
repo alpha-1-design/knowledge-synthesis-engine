@@ -126,6 +126,10 @@ export function deleteNode(id: string): boolean {
 
   graph.nodes.splice(idx, 1);
   graph.links = graph.links.filter((l) => l.source !== id && l.target !== id);
+  // Drop proposals anchored to the deleted node so no dangling references remain
+  graph.proposals = graph.proposals.filter(
+    (p) => p.sourceNodeId !== id && p.targetNodeId !== id
+  );
   saveGraph(graph);
   return true;
 }

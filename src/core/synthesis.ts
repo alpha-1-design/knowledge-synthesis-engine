@@ -20,7 +20,7 @@ async function callGrok(prompt: string): Promise<string> {
         Authorization: `Bearer ${apiKey}`,
       },
       body: JSON.stringify({
-        model: 'grok-beta',
+        model: process.env.GROK_MODEL || 'grok-3-mini',
         messages: [{ role: 'user', content: prompt }],
         temperature: 0.3,
         max_tokens: 1024,
@@ -58,7 +58,7 @@ async function callOpenRouter(prompt: string): Promise<string> {
         'HTTP-Referer': 'https://replit.com',
       },
       body: JSON.stringify({
-        model: 'google/gemma-2-9b-it:free',
+        model: process.env.OPENROUTER_MODEL || 'meta-llama/llama-3.3-70b-instruct:free',
         messages: [{ role: 'user', content: prompt }],
         temperature: 0.4,
         max_tokens: 512,
