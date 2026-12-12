@@ -1,5 +1,6 @@
 import { Hono } from 'hono';
 import { ingestFile } from '../../core/file-ingestion.js';
+import { addActivity } from '../../core/activity.js';
 
 const ingestRoutes = new Hono();
 
@@ -9,7 +10,9 @@ ingestRoutes.post('/file', async (c) => {
   const file = formData.get('file') as File | null;
   if (!file) return c.json({ success: false, error: 'No file provided' }, 400);
   const buffer = Buffer.from(await file.arrayBuffer());
-  const result = await ingestFile(buffer, file.name, file.type);
+  addActivity(`📄 File ingestion started: ${file.name}`, 'info');
+  const result = await ingestFile(buffer, file.name, file.type, (msg) => addActivity(msg));
+  addActivity(`🏁 Ingested "${file.name}" — ${result.nodesAdded} nodes, ${result.proposalsGenerated} proposals`, 'ai');
   return c.json({ success: true, filename: file.name, ...result });
 });
 
@@ -18,7 +21,9 @@ ingestRoutes.post('/text', async (c) => {
   const { content, title } = await c.req.json();
   if (!content || !title) return c.json({ success: false, error: 'content and title required' }, 400);
   const buffer = Buffer.from(content, 'utf-8');
-  const result = await ingestFile(buffer, title + '.txt', 'text/plain');
+  addActivity(`📄 Text ingestion started: ${title}`, 'info');
+  const result = await ingestFile(buffer, title + '.txt', 'text/plain', (msg) => addActivity(msg));
+  addActivity(`🏁 Ingested "${title}" — ${result.nodesAdded} nodes, ${result.proposalsGenerated} proposals`, 'ai');
   return c.json({ success: true, ...result });
 });
 

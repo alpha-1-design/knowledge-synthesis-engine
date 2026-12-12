@@ -12,12 +12,8 @@ import { bodyLimit } from 'hono/body-limit';
 
 const app = new Hono();
 
-// --- Intelligence Feed Buffer ---
-const activityBuffer: any[] = [];
-const addActivity = (msg: string, type: 'info' | 'warn' | 'ai' = 'info') => {
-  activityBuffer.unshift({ id: Date.now(), msg, type, timestamp: new Date().toISOString() });
-  if (activityBuffer.length > 50) activityBuffer.pop();
-};
+import { addActivity, getActivity } from './src/core/activity';
+import { getGraph } from './src/core/store';
 
 app.use('*', logger());
 app.use('*', cors({
@@ -37,16 +33,27 @@ app.use('/api/*', authMiddleware);
 
 app.get('/api/v1/activity', (c) => c.json({
   success: true,
-  data: activityBuffer,
+  data: getActivity(),
 }));
 
 // 3. Health Check
-app.get('/health', (c) => c.json({
-  status: 'healthy',
-  service: 'Knowledge Synthesis Engine',
-  version: '1.0.0',
-  timestamp: new Date().toISOString(),
-}));
+const startedAt = Date.now();
+app.get('/health', (c) => {
+  const graph = getGraph();
+  return c.json({
+    status: 'healthy',
+    service: 'Knowledge Synthesis Engine',
+    version: '1.1.0',
+    uptimeSeconds: Math.round((Date.now() - startedAt) / 1000),
+    graph: {
+      nodes: graph.nodes.length,
+      links: graph.links.length,
+      proposals: graph.proposals.length,
+      fileSources: graph.fileSources.length,
+    },
+    timestamp: new Date().toISOString(),
+  });
+});
 
 // 4. Serve the UI as the main entry point
 app.get('/', serveStatic({ path: './dist/frontend/index.html' }));
